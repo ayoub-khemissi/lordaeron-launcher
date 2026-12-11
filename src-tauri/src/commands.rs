@@ -9,6 +9,7 @@ use launcher_core::feeds::{LauncherFeed, LumenveilFeed, Manifest, RealmDef};
 use launcher_core::game::{self, GameInfo};
 use launcher_core::error::coded;
 use launcher_core::lumenveil;
+use launcher_core::client_fixes;
 use launcher_core::memory;
 use launcher_core::plan::{self, PendingItem, PlanInput};
 use launcher_core::prefs::Prefs;
@@ -482,6 +483,12 @@ async fn run_updates(app: &AppHandle, state: &AppState, launch: bool) -> anyhow:
             Ok(memory::Done::Set) => state.log("Wow.exe made large address aware (4 GB)"),
             Ok(memory::Done::Already) => {}
             Err(e) => state.log(&format!("Wow.exe not made large address aware: {e}")),
+        }
+        // the game's own bugs fixed in Wow.exe (launcher_core::client_fixes): mirror images' looks no longer lost
+        match client_fixes::fix(&root.join("Wow.exe")) {
+            Ok(client_fixes::Done::Set) => state.log("Wow.exe fixes written"),
+            Ok(client_fixes::Done::Already) => {}
+            Err(e) => state.log(&format!("Wow.exe fixes not written: {e}")),
         }
         // Wow.exe on Windows; on a Mac, the compatibility layer that runs it
         let home = app.path().home_dir().unwrap_or_default();

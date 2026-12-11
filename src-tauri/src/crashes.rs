@@ -9,6 +9,7 @@ use std::time::{Duration, SystemTime};
 use base64::Engine;
 use launcher_core::crashes;
 use launcher_core::lumenveil;
+use launcher_core::client_fixes;
 use launcher_core::memory;
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -85,6 +86,8 @@ async fn send_new(app: &AppHandle, state: &AppState) {
             "dumpSize": dump_size,
             // whether the game may use 4 GB (the launcher sets it before each start; not, in a protected folder)
             "largeAddressAware": memory::large_address_aware(&root.join("Wow.exe")),
+            // whether its Wow.exe has the launcher's fixes (launcher_core::client_fixes; None: another Wow.exe)
+            "clientFixes": client_fixes::fixed(&root.join("Wow.exe")),
         });
         match net::post_crash(&body).await {
             Ok(id) => {
